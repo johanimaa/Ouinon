@@ -1,0 +1,39 @@
+from flask import Flask, request, jsonify
+import random
+import re
+
+app = Flask(__name__)
+
+def est_egalite_valide(texte):
+    texte = texte.replace(" ", "")
+    if "=" in texte:
+        try:
+            gauche, droite = texte.split("=", 1)
+            if re.match(r"^[0-9+\-*/().]+$", gauche) and re.match(r"^[0-9+\-*/().]+$", droite):
+                return eval(gauche) == eval(droite)
+        except Exception:
+            pass
+    return None
+
+def repond_oui_non(question):
+    verif = est_egalite_valide(question)
+    if verif is True:
+        return "oui"
+    elif verif is False:
+        return "non"
+    else:
+        return random.choice(["oui", "non"])
+
+@app.route("/ask", methods=["POST"])
+def ask():
+    data = request.get_json()
+    question = data.get("question", "")
+    reponse = repond_oui_non(question)
+    return jsonify({"answer": reponse})
+
+@app.route("/")
+def home():
+    return "Serveur du Chat Oui/Non en ligne ✅"
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)
